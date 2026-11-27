@@ -38,6 +38,36 @@ test("festival pages have their own crawlable metadata and links", async () => {
   assert.match(html, /官方網站/);
 });
 
+test("new winter festivals have sourced cards, full announced lineups, and travel coverage", async () => {
+  const { festivals, performances, artists, areas, travelItems } = await import("../app/data.ts");
+  const cases = [
+    ["festival_merry_rock_parade_2026", "2026", "merry-rock-parade-2026", 54, "ポートメッセなごや", "merryrockparade.jp/ticket.html"],
+    ["festival_rockinon_sonic_2027", "2027", "rockinon-sonic-2027", 8, "SGCホール有明", "rockinonsonic.com/tickets/"],
+    ["festival_music_lane_okinawa_2027", "2027", "music-lane-okinawa-2027", 56, "コザ・ミュージックタウン", "musiclanefestival.com/tickets-2027"],
+  ];
+
+  for (const [id, year, slug, count, venue, ticket] of cases) {
+    const festival = festivals.find((row) => row.id === id);
+    assert.ok(festival);
+    assert.ok(festival.venue.includes(venue));
+    assert.ok(festival.ticketUrl.includes(ticket));
+    assert.ok(areas.some((row) => row.id === festival.cityId));
+    assert.ok(festival.areaIds.every((areaId) => areas.some((row) => row.id === areaId)));
+    assert.equal(performances.filter((row) => row.festivalId === id).length, count);
+    assert.deepEqual(new Set(travelItems.filter((row) => row.relatedFestivalIds.includes(id)).map((row) => row.category)), new Set(["food", "clothes", "stay", "transport", "fun"]));
+    const response = await render(`/festivals/${year}/${slug}/`);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.ok(html.includes(venue));
+    assert.ok(html.includes(ticket));
+  }
+
+  const byId = new Map(artists.map((artist) => [artist.id, artist.name]));
+  assert.ok(performances.some((row) => row.festivalId === "festival_merry_rock_parade_2026" && row.dateLabel === "12/20" && row.stageLabel === "MIRAGE STAGE" && byId.get(row.artistId) === "四星球"));
+  assert.ok(performances.some((row) => row.festivalId === "festival_rockinon_sonic_2027" && row.dateLabel === "1/9" && byId.get(row.artistId) === "Bloc Party"));
+  assert.ok(performances.filter((row) => row.festivalId === "festival_music_lane_okinawa_2027").every((row) => row.dateLabel === undefined));
+});
+
 test("concert performances have distinct crawlable pages and official links", async () => {
   const response = await render("/concerts/2027/aina-the-end-0307/");
   assert.equal(response.status, 200);
@@ -54,6 +84,70 @@ test("concert performances have distinct crawlable pages and official links", as
   assert.match(zutomayoHtml, /アピクラ電機/);
   assert.match(zutomayoHtml, /広島文化学園HBGホール/);
   assert.match(zutomayoHtml, /zutomayo\.net\/apicula\//);
+});
+
+test("April AiNA concerts show sourced seasonal references without claiming 2027 bloom dates", async () => {
+  const cases = [
+    ["0402", "縮景園賞櫻", "shukkeien.jp/season/"],
+    ["0404", "毛馬櫻之宮公園賞櫻", "osaka-info.jp/experience/ja/osaka/spot/458"],
+    ["0411", "新宿御苑賞八重櫻", "policies.env.go.jp/national-garden/shinjukugyoen/highlights/sakura/"],
+    ["0416", "藤崎八旛宮賞藤", "fujisakigu.or.jp/2026/02/02/fujisai/"],
+    ["0418", "舞鶴公園賞藤", "city.fukuoka.lg.jp/jutaku-toshi/koenkanri/midori/"],
+  ];
+
+  for (const [day, place, source] of cases) {
+    const response = await render(`/concerts/2027/aina-the-end-${day}/`);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.ok(html.includes(place));
+    assert.ok(html.includes(source));
+    assert.match(html, /歷年參考/);
+    assert.match(html, /花期僅供參考/);
+  }
+
+  const mayShow = await render("/concerts/2027/aina-the-end-0507/");
+  const mayHtml = await mayShow.text();
+  assert.match(mayHtml, /順遊靈感/);
+  assert.match(mayHtml, /岡山後樂園散步/);
+  assert.match(mayHtml, /常設景點/);
+  assert.doesNotMatch(mayHtml, /歷年參考/);
+});
+
+test("concert detours use local official sources and circular emoji cues", async () => {
+  const cases = [
+    ["/concerts/2027/zutomayo-0121/", "高尾山健行", "gotokyo.org/jp/spot/38/"],
+    ["/concerts/2027/aina-the-end-0602/", "五稜郭散步", "visit-hokkaido.jp/spot/detail_10034"],
+    ["/concerts/2027/zutomayo-0517/", "東海道川崎宿交流館參觀", "city.kawasaki.jp"],
+  ];
+  for (const [path, title, source] of cases) {
+    const html = await (await render(path)).text();
+    assert.ok(html.includes(title));
+    assert.ok(html.includes(source));
+    assert.match(html, /常設景點/);
+    assert.match(html, /class="seasonal-emoji"/);
+  }
+  const homepage = await (await render()).text();
+  assert.match(homepage, /class="seasonal-emoji" data-category="[^"]+"/);
+});
+
+test("festival pages distinguish same-month celebrations from conflicting same-day events", async () => {
+  const kyoto = await render("/festivals/2026/kyoto-daisakusen/");
+  assert.equal(kyoto.status, 200);
+  const kyotoHtml = await kyoto.text();
+  assert.match(kyotoHtml, /祇園祭/);
+  assert.match(kyotoHtml, /山鉾巡行不在演出當天/);
+  assert.match(kyotoHtml, /ja\.kyoto\.travel\/event\/single\.php\?event_id=6603/);
+
+  const hazike = await render("/festivals/2026/haziketemazare-festival-2026/");
+  assert.equal(hazike.status, 200);
+  const hazikeHtml = await hazike.text();
+  assert.match(hazikeHtml, /高石超花火 2026/);
+  assert.match(hazikeHtml, /首日演出時間重疊/);
+  assert.match(hazikeHtml, /付費觀覽席/);
+
+  const suito = await render("/festivals/2026/sweet-fes-2026/");
+  assert.equal(suito.status, 200);
+  assert.match(await suito.text(), /水都くらわんか花火大會/);
 });
 
 test("server-renders the festival explorer", async () => {
@@ -80,6 +174,8 @@ test("server-renders the festival explorer", async () => {
   assert.doesNotMatch(html, /2018(?:<!-- -->)? 年/);
   assert.match(html, /placeholder="例如：10-FEET、あいみょん"/);
   assert.match(html, /京都大作戦/);
+  assert.match(html, /aria-label="祭典順遊資訊">🏮/);
+  assert.match(html, /aria-label="花火順遊資訊">🎆/);
   assert.match(html, /售票資訊/);
   assert.match(html, /NUMBER SHOT2026/);
   assert.match(html, /FUJI ROCK FESTIVAL &#x27;26/);
@@ -222,7 +318,7 @@ test("removes starter preview wiring", async () => {
   assert.match(data, /6\/24付：出演キャンセル/);
   assert.match(data, /公開來自 9 所大學的 15 個團體與 timetable/);
   assert.match(data, /augustFestivalTravelSeeds\.flatMap\(makeFestivalTravelItems\)/);
-  assert.equal((data.match(/\{"sourceSlug":/g) ?? []).length, 110);
+  assert.equal((data.match(/\{"sourceSlug":/g) ?? []).length, 111);
   assert.match(data, /lateYearFestivalSeeds\.map\(makeLateYearFestival\)/);
   assert.match(data, /lateYearFestivalSeeds\.flatMap\(makeLateYearTravelItems\)/);
   assert.match(data, /lateYearGeneratedAreas/);
@@ -478,6 +574,20 @@ test("festival date display supports an announced rest day", async () => {
   assert.equal(cdj.startsOn, "2026-12-26");
   assert.equal(cdj.endsOn, "2026-12-31");
   assert.match(cdj.description, /12\/28.*休止/);
+  const cdjRows = performances.filter((row) => row.festivalId === cdj.id);
+  const cdjNames = new Map((await import("../app/data.ts")).artists.map((artist) => [artist.id, artist.name]));
+  for (const [name, day, stage, time] of [
+    ["ペタ", "12/26", "MOON STAGE", "11:45"],
+    ["GeTO", "12/27", "GALAXY STAGE", "11:15"],
+    ["Head Hunt", "12/29", "MOON STAGE", "11:45"],
+    ["muk", "12/30", "GALAXY STAGE", "11:15"],
+    ["Atlas Youth", "12/31", "GALAXY STAGE", "15:05"],
+  ]) {
+    const row = cdjRows.find((performance) => cdjNames.get(performance.artistId) === name);
+    assert.equal(row.dateLabel, day);
+    assert.equal(row.stageLabel, stage);
+    assert.match(row.note, new RegExp(time));
+  }
   const viva = festivals.find((festival) => festival.id === "festival_viva_wonderland_fes_2026");
   assert.equal(viva.dateLabel, "10/11");
   const vivaRows = performances.filter((row) => row.festivalId === viva.id);
@@ -798,8 +908,8 @@ test("Radio Crazy official roster preserves daily lineup and named special-progr
   const { artists, performances, festivals } = await import("../app/data.ts");
   const names = new Map(artists.map((artist) => [artist.id, artist.name]));
   const rows = performances.filter((row) => row.festivalId === "festival_radio_crazy_2026");
-  assert.deepEqual(["12/26", "12/27", "12/28"].map((day) => rows.filter((row) => row.dateLabel === day).length), [30, 34, 39]);
-  assert.equal(new Set(rows.map((row) => row.artistId)).size, 103);
+  assert.deepEqual(["12/26", "12/27", "12/28"].map((day) => rows.filter((row) => row.dateLabel === day).length), [31, 35, 39]);
+  assert.equal(new Set(rows.map((row) => row.artistId)).size, 105);
   assert.match(rows.find((row) => names.get(row.artistId) === "中島ヒロト").note, /歌合戦.*MC/);
   assert.ok(rows.some((row) => row.stageLabel === "LIVE HOUSE Antenna -TOYOTA BEYOND ZERO Garage-"));
   assert.ok(rows.some((row) => row.stageLabel === "音波神社 境内ステージ"));
@@ -978,12 +1088,13 @@ test("September 25 replacements retain cancellation history without importing th
   assert.ok(!argument.some((row) => names.get(row.artistId) === "heaven in her arms"));
   assert.match(argument.find((row) => names.get(row.artistId) === "envy").note, /25周年.*SPECIAL SET/);
   const musubi = performances.filter((row) => row.festivalId === "festival_yumebanchi_fes_2026");
-  assert.equal(musubi.filter((row) => row.dateLabel === "12/12").length, 5);
-  assert.equal(musubi.filter((row) => row.dateLabel === "12/13").length, 5);
-  for (const name of ["Novelbright", "マカロニえんぴつ"]) {
+  assert.equal(musubi.filter((row) => row.dateLabel === "12/12").length, 6);
+  assert.equal(musubi.filter((row) => row.dateLabel === "12/13").length, 6);
+  for (const name of ["KANA-BOON", "Novelbright", "マカロニえんぴつ"]) {
     assert.equal(musubi.filter((row) => names.get(row.artistId) === name && row.dateLabel === "12/12").length, 1);
     assert.equal(artists.filter((row) => row.name === name).length, 1);
   }
+  assert.equal(musubi.filter((row) => names.get(row.artistId) === "SiM" && row.dateLabel === "12/13").length, 1);
 });
 
 test("September 25 attendee guidance separates ticket and access exceptions", async () => {

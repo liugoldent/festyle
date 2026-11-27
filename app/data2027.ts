@@ -3,6 +3,21 @@ import type { Area, Festival, TravelCategory, TravelItem } from "./data";
 // Checked against organizer pages on 2026-11-19. Do not carry 2026 artists or ticket prices forward.
 export const areas2027: Area[] = [
   {
+    id: "sgc-hall-ariake", slug: "sgc-hall-ariake", name: "SGCホール有明", nameJa: "SGC HALL ARIAKE",
+    type: "spot", parentId: "koto", mapPosition: { x: 76, y: 42 },
+    summary: "東京ドリームパーク內的 rockin’on sonic 2027 會場。",
+  },
+  {
+    id: "okinawa-city", slug: "okinawa-city", name: "沖縄市", nameJa: "沖縄市",
+    type: "city", parentId: "okinawa", mapPosition: { x: 60, y: 48 },
+    summary: "Music Lane Festival Okinawa 2027 所在的コザ市區。",
+  },
+  {
+    id: "koza-music-town", slug: "koza-music-town", name: "コザ・ミュージックタウン", nameJa: "コザ・ミュージックタウン",
+    type: "spot", parentId: "okinawa-city", mapPosition: { x: 74, y: 51 },
+    summary: "Music Lane Festival Okinawa 2027 的音楽広場與換手環地點。",
+  },
+  {
     id: "hibiya-park",
     slug: "hibiya-park",
     name: "日比谷公園",
@@ -45,6 +60,24 @@ export const areas2027: Area[] = [
 ];
 
 export const festivals2027: Festival[] = [
+  {
+    id: "festival_rockinon_sonic_2027", slug: "rockinon-sonic-2027", name: "rockin’on sonic 2027", nameJa: "rockin’on sonic 2027",
+    officialUrl: "https://rockinonsonic.com/", ticketUrl: "https://rockinonsonic.com/tickets/",
+    year: 2027, month: 1, dateLabel: "1/9-1/10", startsOn: "2027-01-09", endsOn: "2027-01-10",
+    cityId: "koto", areaIds: ["tokyo", "koto", "sgc-hall-ariake"], venue: "SGCホール有明", mapFeatureLabel: "有明",
+    genres: ["rock", "alternative", "indoor"], moodTags: ["東京", "冬フェス", "洋樂", "全8組"],
+    travelCategoryIds: ["food", "clothes", "stay", "transport", "fun"], relatedPlaceIds: [], relatedFestivalIds: ["festival_countdown_japan_2026"],
+    description: "1/9–1/10 於東京ドリームパーク內的 SGCホール有明舉行，每日 12:00 開場、13:00 開演。11/28 核對官方完整陣容：兩日各 4 組，共 8 組；官方已公布時刻表。站席單日 19,500 円／兩日 37,000 円、指定座席單日 23,000 円／兩日 43,500 円。一般販售已開始，日替わり通し券已完售；其他票種實際庫存依官方指定票頁。",
+  },
+  {
+    id: "festival_music_lane_okinawa_2027", slug: "music-lane-okinawa-2027", name: "Music Lane Festival Okinawa 2027 / Trans Asia Music Meeting 2027", nameJa: "Music Lane Festival Okinawa 2027 / Trans Asia Music Meeting 2027",
+    officialUrl: "https://www.musiclanefestival.com/", ticketUrl: "https://www.musiclanefestival.com/tickets-2027",
+    year: 2027, month: 1, dateLabel: "1/22-1/24", startsOn: "2027-01-22", endsOn: "2027-01-24",
+    cityId: "okinawa-city", areaIds: ["okinawa", "okinawa-city", "koza-music-town"], venue: "コザ・ミュージックタウン1F 音楽広場、7th Heaven Koza、REMY’S、Crossover Cafe614、SLUM BAR ほか", mapFeatureLabel: "コザ",
+    genres: ["indie", "world", "circuit"], moodTags: ["沖繩", "コザ", "國際交流", "56組公布"],
+    travelCategoryIds: ["food", "clothes", "stay", "transport", "fun"], relatedPlaceIds: [], relatedFestivalIds: [],
+    description: "1/22–1/24 在沖縄市コザ舉行國際 showcase 音樂祭與 Trans Asia Music Meeting 會議。11/28 核對官方 2027 ARTISTS 頁，已公布兩波共 56 組；個別演出日、場館及時刻尚未公布。一般觀眾的ショーケースパス早鳥單日 3,500 円／兩日 6,500 円，進場另須每人每天點 700 円飲料；會議與交流活動不含在此票，詳細票種及庫存依官方票頁。",
+  },
   {
     id: "festival_fukuoka_music_fes_2027",
     slug: "fukuoka-music-fes-2027",
@@ -156,13 +189,33 @@ export const festivals2027: Festival[] = [
     travelCategoryIds: ["food", "clothes", "stay", "transport", "fun"],
     relatedPlaceIds: [],
     relatedFestivalIds: ["festival_ultra_japan_2026"],
-    description: "官方公布 9/18–9/19 舉行，指定售票平台列出江東區青海的お台場 ULTRA PARK 會場。第一波兩日票資訊已上線；2027 陣容尚未公布，未沿用 2026 演出者。",
+    description: "官方公布 9/18–9/19 舉行，指定售票平台列出江東區青海的お台場 ULTRA PARK 會場。官方先着先行第一波兩日票已上線：GA 27,000 円、U-23 15,000 円、PGA 43,000 円（均自 9/20 21:00 起，額滿即止）；U-23 僅限活動當日未滿 23 歲。2027 陣容尚未公布，未沿用 2026 演出者。",
   },
 ];
 
 type TravelNote = { category: TravelCategory; title: string; description: string; url?: string };
 
 const travelNotes: Record<string, { areaId: string; region: string; notes: TravelNote[] }> = {
+  festival_rockinon_sonic_2027: {
+    areaId: "koto", region: "東京", notes: [
+      { category: "food", title: "有明進場前用餐", description: "每日 12:00 開場，可先在有明或國際展示場駅周邊用餐、備水；場內飲食規定以主辦公告為準。" },
+      { category: "clothes", title: "一月灣岸候場穿搭", description: "有明海邊候場可能寒冷，帶可收納保暖外層與好走的鞋；室內站席與座席請依票種選擇。" },
+      { category: "stay", title: "有明或臨海線沿線住宿", description: "兩日參加可比較有明、台場或臨海線沿線住宿；散場後先確認末班與翌日移動。" },
+      { category: "transport", title: "東京ドリームパーク進場", description: "會場官方列東京ビッグサイト駅步行約 5 分、國際展示場駅約 9 分；館內電梯可能擁擠，預留進退場時間。", url: "https://tdp.tv-asahi.co.jp/hall/faq/" },
+      { category: "fun", title: "日本科學未來館", description: "抵達日可到台場的日本科學未來館安排科學文化行程；另購門票並先確認開館日。", url: "https://www.miraikan.jst.go.jp/" },
+      { category: "fun", title: "有明與台場海濱散步", description: "演出之外可在灣岸短程散步，一月注意海風並保留看團體力。", url: "https://www.gotokyo.org/en/destinations/southern-tokyo/odaiba/index.html" },
+    ],
+  },
+  festival_music_lane_okinawa_2027: {
+    areaId: "okinawa-city", region: "沖繩", notes: [
+      { category: "food", title: "コザ市區用餐與補水", description: "多會場步行移動時可在コザ商店街用餐；入場須每人每天另點 700 円飲料，安排餐費時分開計算。", url: "https://www.musiclanefestival.com/tickets-2027" },
+      { category: "clothes", title: "一月沖繩巡迴穿搭", description: "戶外音楽広場與室內 live house 之間移動，準備輕便防風外套、雨具與耐走鞋；個別場館規則待主辦公布。" },
+      { category: "stay", title: "コザ周邊住宿優先", description: "三日巡迴可比較コザ步行範圍住宿，或先確認從那霸往返的末班巴士與計程車費用，再決定住宿基地。" },
+      { category: "transport", title: "音楽広場先換手環", description: "官方票頁要求先至コザ・ミュージックタウン 1F 音楽広場換手環，再前往各場館；音市場官方列那覇空港至中の町巴士站約 1–1.5 小時，實際班次依當日交通查詢。", url: "https://otoichiba.jp/access/" },
+      { category: "fun", title: "エイサー会館認識在地表演", description: "同在コザ・ミュージックタウン的エイサー会館介紹太鼓、服裝與地方演舞；入場另計，先確認當日開館。", url: "https://www.okinawastory.jp/spot/600010738" },
+      { category: "fun", title: "コザ Gate 2 Street 散步", description: "演出前後可沿 Gate 2 Street 走訪コザ的音樂與多元飲食街區；夜間以實際營業與回程交通安排。", url: "https://visitokinawajapan.com/destinations/okinawa-main-island/central-okinawa-main-island/koza/" },
+    ],
+  },
   festival_fukuoka_music_fes_2027: {
     areaId: "fukuoka",
     region: "福岡",
@@ -240,6 +293,17 @@ export const travelItems2027: TravelItem[] = Object.entries(travelNotes).flatMap
 );
 
 export const performerSeeds2027 = [
+  ...["Bloc Party", "Dinosaur Jr.", "Kim Gordon", "Violet Grohl"].map((artistName) => ({ festivalId: "festival_rockinon_sonic_2027", artistName, dateLabel: "1/9" })),
+  ...["Suede", "Pale Waves", "Kula Shaker", "Dove Ellis"].map((artistName) => ({ festivalId: "festival_rockinon_sonic_2027", artistName, dateLabel: "1/10" })),
+  ...[
+    "Ámina", "板歯目", "Buddhadatta", "Destiny Hope Tiara", "Fi-Né粉內", "Fried Banana Shop", "GIFU", "Grrrl Gang",
+    "HARIKUYAMAKU", "IRIS MONDO", "かわらかの", "keigo", "kill me Elk", "石川紅奈", "norké", "nufehtin",
+    "パノラマとラボラトリー", "pige", "redraw", "REJAY", "RINNI", "SAISA", "Shohey Uemura × yuhei miura", "Shye",
+    "STAP Sigh Boys", "Stiques x The Wxve", "supergoods", "TECHNOBOYS PULCRAFT GREEN-FUND", "Tompuvan", "THREE1989", "Yunsae", "融解建築",
+    "阿橘 Ahh G", "田上碧", "A_Root 同根生", "B.Rox", "CHAKA LAND / チャカランド", "Crystal Murray", "E'sekai", "Etranger",
+    "Guernica Club", "HARMONICA CREAMS", ".jvkn", "KITOKA", "Mohar", "Novocrane", "應聲倒地 On the Floor", "Rol3ert",
+    "Salmon Pink", "starrducc", "Strawman & Celine", "Thalassa", "THE STEREOGANG", "Tyne", "宇宙資料庫 Universe Database", "Yoko City Ghost",
+  ].map((artistName) => ({ festivalId: "festival_music_lane_okinawa_2027", artistName, note: "2027 官網名單；演出日、場館與時刻待公布" })),
   { festivalId: "festival_mega_vegas_2027", artistName: "Fear, and Loathing in Las Vegas", dateLabel: "3/20" },
   { festivalId: "festival_mega_vegas_2027", artistName: "Fear, and Loathing in Las Vegas", dateLabel: "3/21" },
   ...["10-FEET", "ヤバイTシャツ屋さん", "coldrain", "iLiFE!"].map((artistName) => ({

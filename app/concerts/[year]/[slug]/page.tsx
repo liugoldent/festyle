@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { festivals, getArea } from "../../../data";
+import SeasonalSuggestions from "../../../SeasonalReferencePanel";
 
 type ConcertParams = { year: string; slug: string };
 
@@ -58,6 +59,7 @@ export default async function ConcertPage({ params }: { params: Promise<ConcertP
           <a href={concert.officialUrl} target="_blank" rel="noreferrer">官方巡演資訊 ↗</a>
           <a href={concert.ticketUrl} target="_blank" rel="noreferrer">官方售票資訊 ↗</a>
         </div>
+        <SeasonalSuggestions eventId={concert.id} />
         <section className="festival-detail-performers" aria-labelledby="performer-heading">
           <h2 id="performer-heading">演出者</h2>
           <p>{concert.artistName}。實際開演時間與票務請以官方公告為準。</p>

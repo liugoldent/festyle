@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { festivals, getArea, getPerformersForFestival } from "../../../data";
+import SeasonalSuggestions from "../../../SeasonalReferencePanel";
 
 type FestivalParams = { year: string; slug: string };
 
@@ -74,6 +75,8 @@ export default async function FestivalPage({
           {festival.officialUrl ? <a href={festival.officialUrl} target="_blank" rel="noreferrer">官方網站 ↗</a> : null}
           {festival.ticketUrl ? <a href={festival.ticketUrl} target="_blank" rel="noreferrer">官方售票資訊 ↗</a> : null}
         </div>
+
+        <SeasonalSuggestions eventId={festival.id} />
 
         {performerNames.length > 0 ? (
           <section className="festival-detail-performers" aria-labelledby="performer-heading">

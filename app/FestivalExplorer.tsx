@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import SeasonalSuggestions from "./SeasonalReferencePanel";
+import { getSeasonalEmoji, getSeasonalSuggestions } from "./seasonalSuggestions";
 import {
   Area,
   Artist,
@@ -273,6 +275,13 @@ function FestivalCard({
       <span className="mt-2 block text-sm font-semibold text-stone-600">
         {city?.name} / {festival.venue}
       </span>
+      {getSeasonalSuggestions(festival.id).length > 0 ? (
+        <span className="seasonal-card-cue">
+          {Array.from(new Set(getSeasonalSuggestions(festival.id).map((item) => item.category))).map((category) => (
+            <span key={category} className="seasonal-emoji" data-category={category} role="img" aria-label={`${category}順遊資訊`}>{getSeasonalEmoji(category)}</span>
+          ))}
+        </span>
+      ) : null}
       <span className="mt-4 block text-base leading-7 text-stone-700">
           {festival.artistName ? `${festival.artistName}・` : ""}{festival.description}
       </span>
@@ -661,6 +670,7 @@ function ConcertDetailPanel({ festival }: { festival: Festival }) {
         <a className="official-link" href={festival.officialUrl} target="_blank" rel="noreferrer">官方巡演資訊 ↗</a>
         <a className="official-link ticket-link" href={festival.ticketUrl} target="_blank" rel="noreferrer">官方售票資訊 ↗</a>
       </div>
+      <SeasonalSuggestions eventId={festival.id} />
       <p className="mt-5 text-sm leading-6 text-stone-600">場次與票務可能變更，出發與購票前請以官方頁面為準。</p>
     </aside>
   );
@@ -807,6 +817,8 @@ function DetailPanel({
           </div>
         </div>
       </div>
+
+      <SeasonalSuggestions eventId={festival.id} />
 
       <section className="mt-7" aria-labelledby="map-heading">
         <div className="section-label" id="map-heading">
