@@ -39,9 +39,9 @@ export async function generateMetadata({
       siteName: "Festyle",
       title,
       description,
-      images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Festyle 日本音樂祭指南" }],
+      images: [{ url: "/og-image-evergreen.png", width: 1200, height: 630, alt: "Festyle 日本音樂祭指南" }],
     },
-    twitter: { card: "summary_large_image", title, description, images: ["/og-image.png"] },
+    twitter: { card: "summary_large_image", title, description, images: ["/og-image-evergreen.png"] },
   };
 }
 

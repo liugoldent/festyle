@@ -159,7 +159,7 @@ test("server-renders the festival explorer", async () => {
   assert.doesNotMatch(html, developmentPreviewMeta);
   assert.match(html, /<title>Festyle \| 2026・2027 日本音樂祭與專場指南<\/title>/i);
   assert.match(html, /<link rel="canonical" href="https:\/\/festyle-jp\.netlify\.app\/"/);
-  assert.match(html, /property="og:image" content="https:\/\/festyle-jp\.netlify\.app\/og-image\.png"/);
+  assert.match(html, /property="og:image" content="https:\/\/festyle-jp\.netlify\.app\/og-image-evergreen\.png"/);
   assert.match(html, /name="twitter:card" content="summary_large_image"/);
   assert.match(html, /application\/ld\+json/);
   assert.match(html, /"@type":"CollectionPage"/);

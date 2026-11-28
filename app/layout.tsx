@@ -18,14 +18,14 @@ export const metadata: Metadata = {
     description:
       "查找日本音樂祭與專場日期、地點、演出陣容與官方售票資訊。",
     images: [
-      { url: "/og-image.png", width: 1200, height: 630, alt: "Festyle 日本音樂祭指南" },
+      { url: "/og-image-evergreen.png", width: 1200, height: 630, alt: "Festyle 日本音樂祭指南" },
     ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Festyle | 2026・2027 日本音樂祭與專場指南",
     description: "探索日本音樂祭與專場日期、演出陣容及售票資訊。",
-    images: ["/og-image.png"],
+    images: ["/og-image-evergreen.png"],
   },
   robots: { index: true, follow: true },
   icons: {
