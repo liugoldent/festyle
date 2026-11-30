@@ -11488,7 +11488,7 @@ const performerSeeds: PerformerSeed[] = [
   {"festivalId": "festival_radio_crazy_2026", "artistName": "猫背のネイビーセゾン", "dateLabel": "12/26", "stageLabel": "LIVE HOUSE Antenna -TOYOTA BEYOND ZERO Garage-", "note": "11/6 官方公布／時刻待公布"},
   {"festivalId": "festival_radio_crazy_2026", "artistName": "Maki", "dateLabel": "12/26", "stageLabel": "LIVE HOUSE Antenna -TOYOTA BEYOND ZERO Garage-", "note": "11/6 官方公布／時刻待公布"},
   {"festivalId": "festival_radio_crazy_2026", "artistName": "Ayumu Imazu", "dateLabel": "12/27", "note": "11/6 官方 ARTIST／個別舞台與時刻待公布"},
-  {"festivalId": "festival_radio_crazy_2026", "artistName": "『802 PSY TONE』in レディクレ", "dateLabel": "12/27", "note": "11/26 官方 ARTIST 名單核對／個別舞台與時刻待公布"},
+  {"festivalId": "festival_radio_crazy_2026", "artistName": "『802 PSY TONE RADIO』in レディクレ", "dateLabel": "12/27", "note": "11/29 官方 ARTIST 名單核對／個別舞台與時刻待公布"},
   {"festivalId": "festival_radio_crazy_2026", "artistName": "indigo la End", "dateLabel": "12/27", "note": "11/6 官方 ARTIST／個別舞台與時刻待公布"},
   {"festivalId": "festival_radio_crazy_2026", "artistName": "カネヨリマサル", "dateLabel": "12/27", "note": "11/6 官方 ARTIST／個別舞台與時刻待公布"},
   {"festivalId": "festival_radio_crazy_2026", "artistName": "Creepy Nuts", "dateLabel": "12/27", "note": "11/6 官方 ARTIST／個別舞台與時刻待公布"},
