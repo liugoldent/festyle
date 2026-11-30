@@ -1122,10 +1122,7 @@ export default function FestivalExplorer() {
     <main className="min-h-screen bg-[#f5f1e7] text-stone-950">
       <div className="site-header">
         <div>
-          <p className="text-xs font-black uppercase tracking-[0.22em] text-lime-700">
-            Festyle
-          </p>
-          <h1>日本音樂祭與專場指南</h1>
+          <h1>FESTYLE</h1>
         </div>
         <p>
           按月份找想去的音樂祭與專場，也看看演出前後的吃住、交通與周邊行程。
